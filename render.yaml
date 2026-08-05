@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: roinet-frontend-admin
+    env: node
+    plan: free # Deploys on Render's free tier
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false # Set this to your deployed backend API URL (e.g., https://roinet-backend.onrender.com/api/v1)
