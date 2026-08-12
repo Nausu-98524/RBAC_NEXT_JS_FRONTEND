@@ -35,7 +35,11 @@ const Login = () => {
         if (user) {
             router.replace('/dashboard');
         }
-    }, [user, router])
+    }, [user, router]);
+
+    if (user) {
+        return null;
+    }
 
     return (
         <div className="flex min-h-dvh w-full overflow-y-auto">

@@ -9,6 +9,7 @@ import { ApiResponse } from "@/types/apiResponseTypes";
 import { GroupResponse } from "@/types/user-permission/groupMaster";
 import React, { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
 import { BiPencil, BiTrash, BiPlus } from "react-icons/bi";
 import { FiChevronLeft, FiChevronRight, FiRefreshCw } from "react-icons/fi";
 import { setFocus } from "@/components/common/commonValidation";
@@ -46,9 +47,8 @@ const GroupMaster = () => {
     const [groupToDelete, setGroupToDelete] = useState<{ id: number; name: string } | null>(null);
 
     // Permissions
-    const canAdd = true;
-    const canEdit = true;
-    const canDelete = true;
+    const { getPagePermissions } = useAuth();
+    const { can_add: canAdd, can_edit: canEdit, can_delete: canDelete } = getPagePermissions('/group-master');
 
     // Fetch groups
     const getGroups = useCallback(async () => {
@@ -389,7 +389,7 @@ const GroupMaster = () => {
                                 <table className="common-table">
                                     <thead>
                                         <tr>
-                                            <th>Action</th>
+                                            {(canEdit || canDelete) && <th>Action</th>}
                                             <th>Group Name</th>
                                             <th>Status</th>
                                             <th>Created By</th>
@@ -401,28 +401,30 @@ const GroupMaster = () => {
                                     <tbody>
                                         {groups.map((item) => (
                                             <tr key={item.id}>
-                                                <td>
-                                                    <div className="flex gap-2">
-                                                        {canEdit && (
-                                                            <button
-                                                                onClick={() => handleOpenEditModal(item)}
-                                                                className="text-sm font-normal text-blue-500 cursor-pointer hover:text-blue-700"
-                                                                title="Edit group details"
-                                                            >
-                                                                <BiPencil size={16} />
-                                                            </button>
-                                                        )}
-                                                        {canDelete && item.name !== 'Admin' && (
-                                                            <button
-                                                                onClick={() => handleDeleteGroup(item.id, item.name)}
-                                                                className="text-sm font-normal text-red-500 cursor-pointer hover:text-red-700"
-                                                                title="Delete user group"
-                                                            >
-                                                                <BiTrash size={16} />
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </td>
+                                                {(canEdit || canDelete) && (
+                                                    <td>
+                                                        <div className="flex gap-2">
+                                                            {canEdit && (
+                                                                <button
+                                                                    onClick={() => handleOpenEditModal(item)}
+                                                                    className="text-sm font-normal text-blue-500 cursor-pointer hover:text-blue-700"
+                                                                    title="Edit group details"
+                                                                  >
+                                                                    <BiPencil size={16} />
+                                                                </button>
+                                                            )}
+                                                            {canDelete && item.name !== 'Admin' && (
+                                                                <button
+                                                                    onClick={() => handleDeleteGroup(item.id, item.name)}
+                                                                    className="text-sm font-normal text-red-500 cursor-pointer hover:text-red-700"
+                                                                    title="Delete user group"
+                                                                  >
+                                                                    <BiTrash size={16} />
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                )}
                                                 <td>{item.name}</td>
                                                 <td>
                                                     {item.is_active ? (

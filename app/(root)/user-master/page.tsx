@@ -12,6 +12,7 @@ import { UserResponse } from "@/types/userContextType";
 import { GroupResponse } from "@/types/user-permission/groupMaster";
 import React, { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
 import { BiPencil, BiTrash } from "react-icons/bi";
 import { FiChevronLeft, FiChevronRight, FiRefreshCw } from "react-icons/fi";
 import { checkMobileValidation, checkPinValidation, setFocus } from "@/components/common/commonValidation";
@@ -61,9 +62,11 @@ const UserMaster = () => {
     const [userToDelete, setUserToDelete] = useState<{ id: number; name: string } | null>(null);
 
     // Permissions
-    const canAdd = true;
-    const canEdit = true;
-    const canDelete = true;
+    const { getPagePermissions } = useAuth();
+    const { can_add: canAdd, can_edit: canEdit, can_delete: canDelete } = getPagePermissions('/user-master');
+
+    console.log(canAdd, canEdit, canDelete)
+    console.log(getPagePermissions('/user-master'), 'hhhhhhhhhhhh')
 
     // Fetch groups for the dropdown select box options
     const fetchGroups = useCallback(async () => {
@@ -571,7 +574,7 @@ const UserMaster = () => {
                             <table className="common-table">
                                 <thead>
                                     <tr>
-                                        <th>Action</th>
+                                        {(canEdit || canDelete) && <th>Action</th>}
                                         <th>User Code</th>
                                         <th>Name</th>
                                         <th>Email Id</th>
@@ -584,28 +587,30 @@ const UserMaster = () => {
                                 <tbody>
                                     {users.map((item) => (
                                         <tr key={item.id}>
-                                            <td>
-                                                <div className="flex gap-2">
-                                                    {canEdit && (
-                                                        <button
-                                                            onClick={() => handleOpenEditModal(item)}
-                                                            className="text-sm font-normal text-blue-500 cursor-pointer hover:text-blue-700"
-                                                            title="Edit user details"
-                                                        >
-                                                            <BiPencil size={16} />
-                                                        </button>
-                                                    )}
-                                                    {canDelete && (
-                                                        <button
-                                                            onClick={() => handleDeleteUser(item.id, item.username)}
-                                                            className="text-sm font-normal text-red-500 cursor-pointer hover:text-red-700"
-                                                            title="Delete user"
-                                                        >
-                                                            <BiTrash size={16} />
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            </td>
+                                            {(canEdit || canDelete) && (
+                                                <td>
+                                                    <div className="flex gap-2">
+                                                        {canEdit && (
+                                                            <button
+                                                                onClick={() => handleOpenEditModal(item)}
+                                                                className="text-sm font-normal text-blue-500 cursor-pointer hover:text-blue-700"
+                                                                title="Edit user details"
+                                                            >
+                                                                <BiPencil size={16} />
+                                                            </button>
+                                                        )}
+                                                        {canDelete && (
+                                                            <button
+                                                                onClick={() => handleDeleteUser(item.id, item.username)}
+                                                                className="text-sm font-normal text-red-500 cursor-pointer hover:text-red-700"
+                                                                title="Delete user"
+                                                            >
+                                                                <BiTrash size={16} />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            )}
                                             <td className="font-semibold text-slate-800">{item.user_code}</td>
                                             <td>{item.username}</td>
                                             <td>{item.email}</td>
